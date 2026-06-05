@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chandrayaan-3: Interactive Physics Explainer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Starfield background canvas -->
+  <canvas id="starfield"></canvas>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <span class="icon">🇮🇳</span>
+        <h1>CHANDRAYAAN-3 <span class="accent">EXPLAINER</span></h1>
+      </div>
+      <div class="status-indicator">
+        <span class="pulse-dot"></span>
+        <span class="status-text">DESCENT ALGORITHMS STANDBY</span>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      
+      <!-- LEFT COLUMN: The Interactive Player -->
+      <section class="video-section card">
+        <div class="video-container" id="videoContainer">
+          
+          <!-- Interactive Visual Scene Viewer -->
+          <div class="scene-viewer" id="visualScreen">
+            <canvas id="canvasScreen"></canvas>
+            
+            <!-- SVG Overlay for Blueprint Labels -->
+            <svg id="svgOverlay" viewBox="0 0 800 450"></svg>
+          </div>
+
+          <!-- Cinema Shading Gradient Overlay -->
+          <div class="player-overlay"></div>
+
+          <!-- Floating Telemetry HUD -->
+          <div class="hud-overlay" id="hudOverlay">
+            <div class="hud-group">
+              <span class="hud-label">ALTITUDE</span>
+              <span class="hud-value" id="hudAltitude">100.0 km</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">VELOCITY</span>
+              <span class="hud-value" id="hudVelocity">1.68 km/s</span>
+            </div>
+            <div class="hud-group">
+              <span class="hud-label">ENGINE THROTTLE</span>
+              <span class="hud-value" id="hudThrottle">OFF</span>
+            </div>
+          </div>
+
+          <!-- Video Title Overlay (fades out after play) -->
+          <div class="title-card" id="titleCard">
+            <h2>CHANDRAYAAN-3</h2>
+            <p>A Cinematic & Interactive Guide to Lunar Landing Physics</p>
+            <button class="btn btn-primary" id="btnOverlayPlay">
+              <span class="btn-icon">▶</span> START EXPERIENCE
+            </button>
+          </div>
+
+          <!-- Subtitles Overlay -->
+          <div class="subtitles-container">
+            <p id="subtitlesText">Click start to initiate the lunar stack timeline...</p>
+          </div>
+
+          <!-- Custom Video Controls -->
+          <div class="player-controls">
+            <!-- Progress Timeline -->
+            <div class="timeline-container">
+              <input type="range" id="timelineSlider" min="0" max="100" value="0" step="0.1">
+              <div class="timeline-ticks">
+                <!-- Banner 1 -->
+                <span class="tick active" style="left: 0%;" data-time="0" title="Banner 1: The Structure"></span>
+                <!-- Structure Scenes -->
+                <span class="tick" style="left: 4%;" data-time="4" title="Celestial Stack"></span>
+                <span class="tick" style="left: 18%;" data-time="18" title="Vikram & Pragyan"></span>
+                <!-- Banner 2 -->
+                <span class="tick" style="left: 33%;" data-time="33" title="Banner 2: Fast Facts"></span>
+                <!-- Fast Facts Scenes -->
+                <span class="tick" style="left: 37%;" data-time="37" title="Descent Brain"></span>
+                <span class="tick" style="left: 52%;" data-time="52" title="Zero Central Thruster"></span>
+                <!-- Banner 3 -->
+                <span class="tick" style="left: 67%;" data-time="67" title="Banner 3: Physical Laws"></span>
+                <!-- Physics Scenes -->
+                <span class="tick" style="left: 71%;" data-time="71" title="Oberth Effect"></span>
+                <span class="tick" style="left: 85%;" data-time="85" title="Deceleration (F=ma)"></span>
+              </div>
+              <div class="timeline-labels">
+                <span class="timeline-label-text" id="currentTimelineLabel">1. Structure: Modular Setup</span>
+              </div>
+            </div>
+
+            <!-- Control Buttons -->
+            <div class="controls-row">
+              <div class="controls-left">
+                <button class="ctrl-btn" id="btnPrev" title="Previous Scene">⏮</button>
+                <button class="ctrl-btn main-play-btn" id="btnPlayPause" title="Play/Pause">▶</button>
+                <button class="ctrl-btn" id="btnNext" title="Next Scene">⏭</button>
+                <span class="time-display" id="timeDisplay">00:00 / 01:42</span>
+              </div>
+
+              <div class="controls-center">
+                <div class="control-badge"><span id="activePartName">PART 1</span></div>
+              </div>
+
+              <div class="controls-right">
+                <!-- Speed Selection -->
+                <div class="speed-selector">
+                  <button class="ctrl-btn speed-badge" id="btnSpeed" title="Playback Speed">1.0x</button>
+                  <div class="speed-menu" id="speedMenu">
+                    <div class="speed-option" data-speed="0.5">0.5x</div>
+                    <div class="speed-option active" data-speed="1">1.0x</div>
+                    <div class="speed-option" data-speed="1.5">1.5x</div>
+                    <div class="speed-option" data-speed="2">2.0x</div>
+                  </div>
+                </div>
+
+                <!-- Voiceover (TTS) Controls -->
+                <button class="ctrl-btn" id="btnVoiceToggle" title="Toggle Voice Narration">🔊</button>
+                
+                <!-- Sound Effects (SFX) Controls -->
+                <button class="ctrl-btn" id="btnSoundFXToggle" title="Toggle Engine & Laser Sound FX">🔥</button>
+
+                <!-- Fullscreen -->
+                <button class="ctrl-btn" id="btnFullscreen" title="Toggle Fullscreen">⛶</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Diagnostics & Physics Sandbox -->
+      <section class="dashboard-controls-section">
+        
+        <!-- Tabbed Dashboard -->
+        <div class="tabs-container card">
+          <div class="tabs-header">
+            <button class="tab-btn active" data-tab="telemetry">MISSION CONTROL</button>
+            <button class="tab-btn" data-tab="sandbox">PHYSICS SANDBOX</button>
+          </div>
+
+          <div class="tabs-content">
+            
+            <!-- TAB 1: MISSION CONTROL DIAGNOSTICS -->
+            <div class="tab-pane active" id="tab-telemetry">
+              <h3>Subsystem Diagnostics <span class="sub-h">Telemetry Monitor</span></h3>
+              
+              <div class="telemetry-grid">
+                <div class="tele-item">
+                  <div class="tele-label">PROPULSION MODULE FUEL</div>
+                  <div class="tele-value" id="telePMFuel">1,696 kg</div>
+                  <div class="tele-gauge"><div class="tele-bar" id="barPMFuel" style="width: 100%;"></div></div>
+                </div>
+
+                <div class="tele-item">
+                  <div class="tele-label">VIKRAM LANDER MASS</div>
+                  <div class="tele-value" id="teleLanderMass">1,752 kg</div>
+                  <div class="tele-gauge"><div class="tele-bar highlight" id="barLanderMass" style="width: 100%;"></div></div>
+                </div>
+
+                <div class="tele-item">
+                  <div class="tele-label">LASER ALTIMETER (LDV)</div>
+                  <div class="tele-value" id="teleLDV">STANDBY</div>
+                  <div class="tele-gauge"><div class="tele-bar" id="barLDV" style="width: 0%;"></div></div>
+                </div>
+
+                <div class="tele-item">
+                  <div class="tele-label">LANDING LEGS STRESS</div>
+                  <div class="tele-value" id="teleLegStress">0% (0.0G)</div>
+                  <div class="tele-gauge"><div class="tele-bar success" id="barLegStress" style="width: 0%;"></div></div>
+                </div>
+              </div>
+
+              <!-- Animated Systems Panel -->
+              <div class="schematic-panel">
+                <div class="schematic-header">
+                  <span>ACTIVE PAYLOAD CHECKS</span>
+                  <span class="health-val green" id="sysHealth">SYSTEM READY</span>
+                </div>
+                
+                <div class="diag-split">
+                  <!-- Payload Status Readouts -->
+                  <div class="temp-gauges">
+                    <div class="temp-item">
+                      <span class="temp-lbl">SHAPE Sensor:</span>
+                      <span class="temp-val text-green" id="diagSHAPE">ACTIVE</span>
+                    </div>
+                    <div class="temp-item">
+                      <span class="temp-lbl">Pragyan (26kg):</span>
+                      <span class="temp-val text-gold" id="diagRover">STOWED</span>
+                    </div>
+                    <div class="temp-item">
+                      <span class="temp-lbl">MLI Insulation:</span>
+                      <span class="temp-val text-cyan" id="diagMLI">NOMINAL</span>
+                    </div>
+                  </div>
+
+                  <!-- System console log lines -->
+                  <div class="system-logs">
+                    <h4>ISRO TELEMETRY LOGS:</h4>
+                    <div class="log-lines" id="telemetryLogs">
+                      <div class="log-line text-green">> GSLV Mk-III injection success. Stack active.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: PHYSICS SANDBOX -->
+            <div class="tab-pane" id="tab-sandbox">
+              
+              <!-- Mini subtabs for Kepler vs Newton -->
+              <div class="sandbox-subtabs">
+                <button class="subtab-btn active" data-subtab="oberth">OBERTH EFFECT (ORBITS)</button>
+                <button class="subtab-btn" data-subtab="throttle">F=ma THROTTLING (LANDING)</button>
+              </div>
+
+              <!-- SUBTAB A: OBERTH EFFECT -->
+              <div class="subtab-pane active" id="subtab-oberth">
+                <div class="equation-display">
+                  $$\Delta E_k \approx m \cdot v \cdot \Delta v$$
+                </div>
+
+                <div class="sandbox-controls">
+                  <!-- Slider 1: Perigee Altitude -->
+                  <div class="input-group">
+                    <div class="slider-header">
+                      <label for="perigeeSlider">Burn Location (Altitude above surface)</label>
+                      <span class="slider-value"><span id="perigeeVal">200</span> km</span>
+                    </div>
+                    <input type="range" id="perigeeSlider" min="200" max="10000" step="100" value="200">
+                    <div class="slider-hints">
+                      <span>200 km (High Speed Perigee)</span>
+                      <span>10000 km (Low Speed)</span>
+                    </div>
+                  </div>
+
+                  <!-- Slider 2: Engine Delta-v -->
+                  <div class="input-group">
+                    <div class="slider-header">
+                      <label for="burnDVSlider">Engine Impulse (&Delta;v)</label>
+                      <span class="slider-value"><span id="burnDVVal">500</span> m/s</span>
+                    </div>
+                    <input type="range" id="burnDVSlider" min="100" max="1500" step="50" value="500">
+                  </div>
+
+                  <!-- Outputs -->
+                  <div class="sandbox-metrics">
+                    <div class="metric-box">
+                      <span class="metric-label">BURN VELOCITY (v)</span>
+                      <span class="metric-value text-cyan" id="calcBurnVel">10.2 km/s</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">NET ORBIT ENERGY GAIN</span>
+                      <span class="metric-value text-green" id="calcEnergy">Huge</span>
+                    </div>
+                  </div>
+
+                  <div class="sandbox-status feasible" id="oberthStatus">
+                    Oberth calculation active.
+                  </div>
+                  
+                  <button class="btn btn-secondary btn-full" id="btnSyncOberth">
+                    ⚡ RUN PERIGEE BURN DEMO
+                  </button>
+                </div>
+              </div>
+
+              <!-- SUBTAB B: F=MA THROTTLING -->
+              <div class="subtab-pane" id="subtab-throttle">
+                <div class="equation-display">
+                  $$F_{thrust} = m_{mass}(g_{moon} + a_{decel})$$
+                </div>
+
+                <div class="sandbox-controls">
+                  <!-- Slider 1: Lander Mass -->
+                  <div class="input-group">
+                    <div class="slider-header">
+                      <label for="massSlider">Lander Current Mass (m)</label>
+                      <span class="slider-value"><span id="massVal">1750</span> kg</span>
+                    </div>
+                    <input type="range" id="massSlider" min="800" max="1800" step="20" value="1750">
+                    <div class="slider-hints">
+                      <span>800 kg (Empty Fuel)</span>
+                      <span>1800 kg (Full Launch)</span>
+                    </div>
+                  </div>
+
+                  <!-- Slider 2: Target Deceleration (a) -->
+                  <div class="input-group">
+                    <div class="slider-header">
+                      <label for="decelSlider">Target Deceleration (a)</label>
+                      <span class="slider-value"><span id="decelVal">1.2</span> m/s²</span>
+                    </div>
+                    <input type="range" id="decelSlider" min="0.2" max="3.0" step="0.1" value="1.2">
+                  </div>
+
+                  <!-- Outputs -->
+                  <div class="sandbox-metrics">
+                    <div class="metric-box">
+                      <span class="metric-label">REQUIRED THRUST (F)</span>
+                      <span class="metric-value text-orange" id="calcThrust">4935 N</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">THROTTLE PROFILE</span>
+                      <span class="metric-value text-cyan" id="calcThrottlePct">62%</span>
+                    </div>
+                  </div>
+
+                  <div class="sandbox-status feasible" id="throttleStatus">
+                    Solving F=ma. As mass falls, thrust must drop to keep deceleration steady.
+                  </div>
+                  
+                  <button class="btn btn-secondary btn-full" id="btnSyncThrottle">
+                    ⚙️ SYNC THROTTLE SETTINGS TO PLAYER
+                  </button>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </section>
+      
+    </main>
+
+    <!-- Context Text Reader Panel -->
+    <section class="context-panel card">
+      <div class="context-header">
+        <h3>CHANDRAYAAN-3 PHYSICS & ANATOMY SCRIPT</h3>
+        <button class="btn-text" id="btnToggleContext">Hide Full Script [-]</button>
+      </div>
+      <div class="context-body" id="contextBody">
+        <div class="context-text">
+          <h4>1. The Structure: How It Was Put Together</h4>
+          <p>Chandrayaan-3 was built using a <strong>Modular Configuration</strong>. Instead of a single heavy spacecraft, it was constructed out of two distinct modules stacked together, with a total launch mass of 3,900 kg.</p>
+          <ul>
+            <li><strong>Module A: The Propulsion Module (PM)</strong> (Mass: 2,148 kg, of which roughly 1,696 kg was propellant). Built on a standardized I-3K satellite bus. Acting as a celestial ferry, it carried the lander from Earth’s orbit all the way to a 100 km circular orbit around the Moon. It carried a sensor named <strong>SHAPE</strong> (Spectro-polarimetry of Habitable Planet Earth) to study Earth from afar.</li>
+            <li><strong>Module B: The Lander Module (Vikram)</strong> (Mass: 1,752 kg). Box-like structure made of high-strength Aluminum-Lithium alloys. Unlike Chandrayaan-2, it features sturdier titanium legs to handle touchdown velocity up to 2 m/s, and extra solar panels.</li>
+            <li><strong>Module C: The Rover (Pragyan)</strong> (Mass: 26 kg). A small, 6-wheeled robotic mobile platform tucked snugly inside Vikram, using a rocker-bogie suspension system to navigate lunar terrain.</li>
+          </ul>
+          
+          <h4>2. Fast Facts About How It Was Made</h4>
+          <ul>
+            <li><strong>The Crash-Proof Brain:</strong> Made with an Autonomous Landing Sequence (ALS) computer. During the final 15 minutes of descent, it calculated its own trajectory using custom ISRO algorithms without Earth commands.</li>
+            <li><strong>The Laser Eye:</strong> Added a Laser Doppler Velocimeter (LDV) to Vikram's belly. It shot laser beams at the lunar ground to measure speeds.</li>
+            <li><strong>The "Zero Central Thruster" Choice:</strong> Engineers removed the center engine of Chandrayaan-2 for Chandrayaan-3 to simplify plumbing, reduce dry weight, and lower structural complexity.</li>
+          </ul>
+          
+          <h4>3. Important Physical Laws and Core Properties Used</h4>
+          <p>Building a spacecraft requires turning abstract laws of nature into mechanical systems:</p>
+          <ul>
+            <li><strong>A. Kepler’s Laws (Orbital Mechanics):</strong> Firing engines at the perigee (where velocity is highest) gained maximum kinetic energy per kg of fuel. This process, the <strong>Oberth Effect</strong>, allowed Chandrayaan-3 to stretch its orbit progressively using very little propellant.</li>
+            <li><strong>B. Newton’s Laws & Propellants:</strong> Hypergolic spontaneous ignition of MMH and MON3 generated thrust. During rough braking, as mass decreased due to fuel consumption, the engines dynamically throttled (diminishing thrust, F) to keep deceleration (a) completely stable under $F=ma$.</li>
+            <li><strong>C. Thermal Dynamics & Materials:</strong> Layers of gold/amber aluminized Mylar blankets (MLI) bounced radiant heat away. Shaving mass required Titanium alloys for legs (exceptional energy absorption) and Aluminum-Lithium for chassis panels.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="app.js"></script>
+</body>
+</html>
